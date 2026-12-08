@@ -23,6 +23,25 @@ uv run ruff check .
 
 Ningún test llama al LLM de verdad, usan un proveedor falso.
 
+## Sesión 07: pipeline mínimo de embeddings y chunking
+
+Rama `pre-session-07`. Módulo `app/embedding_pipeline/`: presupuesto JSON → chunks → vectores.
+
+```bash
+uv run uvicorn app.main:app --port 8000
+curl -s localhost:8000/embeddings/ingest -H 'content-type: application/json' \
+    -d "{\"budgets\": $(cat data/budgets_sample.json)}" | jq .stats
+uv run python scripts/compare.py --text-a "Backend services" --text-b "API development"
+```
+
+- `chunker.py` — `JSONStructuralChunker`: un componente = un chunk. El texto lleva arriba el proyecto, sector y tecnología del presupuesto padre, porque un componente suelto no dice de qué proyecto es. Las horas, el año y la complejidad van en `metadata` para filtrar: los embeddings no entienden "más de 100 horas". Tokens contados con `tiktoken`.
+- `embedder.py` — `OpenAIEmbedder` con `text-embedding-3-small`; `embed_many` manda los textos en lotes de 100 en una sola llamada cada uno.
+- `router.py` — `POST /embeddings/ingest` devuelve los chunks con su vector y stats (presupuestos, chunks, tokens, costo estimado).
+- `scripts/compare.py` — coseno entre dos textos, a mano sin numpy.
+- Datos: `data/budgets_sample.json`, los 15 presupuestos del programa.
+
+Con los 15 presupuestos salen 52 chunks, 3.606 tokens y un costo de USD 0,00007. El sanity check está en [`app/embedding_pipeline/SANITY_CHECK.md`](app/embedding_pipeline/SANITY_CHECK.md): la pareja "cercana" de la consigna dio 0,51 y no 0,6, porque usa otro vocabulario para el mismo tema. Dicho con las mismas palabras sube a 0,75.
+
 ## Sesión 06: stress test del CAG
 
 Rama `pre-session-06`. No agrega producto: mide dónde se degrada el estimador. El reporte está en [`evals/stress/REPORT.md`](evals/stress/REPORT.md) y los datos en `evals/stress/results.csv`.
