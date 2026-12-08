@@ -23,6 +23,41 @@ uv run ruff check .
 
 Ningún test llama al LLM de verdad, usan un proveedor falso.
 
+## Sesión 08: pgvector y endpoint de búsqueda
+
+Rama `pre-session-08`. Los chunks de la sesión 7 ahora se guardan en Postgres con pgvector y se buscan con SQL.
+
+```bash
+docker compose up -d                                   # postgres + ai_service
+docker compose run --rm ai_service alembic upgrade head
+docker compose run --rm ai_service python scripts/ingest_sample.py
+docker compose run --rm ai_service python query_examples.py
+```
+
+- `docker-compose.yml`: `pgvector/pgvector:pg16` con healthcheck; `ai_service` arranca cuando la base está lista.
+- `alembic/versions/0001_initial_schema.py`: extensión `vector`, tablas `documents` y `chunks`, índices B-tree y GIN. `env.py` registra el tipo `vector` para que `alembic check` lo reconozca (da "No new upgrade operations detected").
+- `POST /embeddings/ingest`: un presupuesto por request (`source_path`, `document_type`, `content`). Primero embebe todos los chunks en una sola llamada y después escribe el documento y sus chunks en una sola transacción. Si el embedder falla, no queda nada escrito. Si el `source_path` ya existe, devuelve 409 con el `document_id`.
+- `POST /search`: embebe la consulta con el mismo modelo y ordena por `embedding <=> consulta`.
+- Resultados en [`output_examples.txt`](output_examples.txt).
+
+### Por qué así
+
+**Dos tablas y no una.** Un presupuesto da N chunks. En una sola tabla, los datos del presupuesto se repetirían en cada fila y podrían quedar distintos entre sí. Con `documents` y `chunks` unidas por una foreign key con `ON DELETE CASCADE`, borrar un presupuesto borra sus chunks, y el 409 se resuelve mirando una sola fila.
+
+**Metadata en JSONB y no en columnas.** Lo que es fijo y se usa siempre (tipo de documento, tipo de chunk, fechas) va en columnas tipadas. Lo que cambia según la fuente o lo que el chunker puede agregar más adelante (sector, stack, horas, complejidad, dependencias) va en JSONB con índice GIN. Así se puede filtrar por cualquier clave sin una migración nueva cada vez que aparece un campo. Las transcripciones, cuando entren, van a traer otros campos.
+
+**Distancia coseno y no L2 ni producto interno.** Los vectores de OpenAI vienen con norma 1, así que los tres ordenan igual. Coseno se lee más fácil: similitud = 1 − distancia, que es lo que medí en el sanity check de la sesión 7. Y cuando se agregue el índice tiene que ser `vector_cosine_ops`, del mismo tipo que el operador `<=>`. Si no coinciden, Postgres ignora el índice sin avisar y recorre toda la tabla.
+
+**Sin índice vectorial, a propósito.** Con 52 chunks el recorrido completo tarda 0,65 ms (`EXPLAIN ANALYZE`: `Seq Scan` + `top-N heapsort`). Casi todos los ~400 ms del endpoint son la llamada a OpenAI para embeber la consulta. Un índice HNSW acá solo agrega memoria y aproximación (recall menor a 100%) sin ganar nada. Además, este recorrido completo sirve de línea base para medir el índice en el directo.
+
+### Qué muestran las cinco consultas
+
+- La consulta directa encuentra el componente de OAuth a distancia 0,37. La reformulada, sin las mismas palabras, también lo pone primero (0,42): el embedding busca por significado.
+- Los cuatro primeros resultados de las dos son componentes del mismo presupuesto (BUD-2024-001). Es el costo del encabezado del presupuesto padre en cada chunk: ayuda a dar contexto, pero acerca entre sí a los componentes hermanos.
+- En la consulta de otro dominio (reservas de restaurante) nada baja de 0,57. Lo que aparece es "lo más parecido que hay" (turnos médicos, franjas de entrega), no un resultado relevante. Sin un umbral, el endpoint siempre devuelve k resultados aunque ninguno sirva.
+- En la ambigua las cinco distancias quedan entre 0,61 y 0,63: no hay un resultado que gane.
+- En la muy específica (monolito → microservicios con Kubernetes) todo queda arriba de 0,66, porque ningún presupuesto habla de eso. Con estos datos, el corte entre relevante y no relevante parece estar cerca de 0,5. Hay que calibrarlo con más consultas.
+
 ## Sesión 07: pipeline mínimo de embeddings y chunking
 
 Rama `pre-session-07`. Módulo `app/embedding_pipeline/`: presupuesto JSON → chunks → vectores.
