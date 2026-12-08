@@ -1,0 +1,75 @@
+========================================================================================
+1. Componente directo conocido
+   "OAuth 2.0 authentication backend with JWT for a mobile bank"   (456 ms)
+
+   #1    dist=0.3681  budget_component  [BUD-2024-001 · finance]
+         OAuth 2.0 authentication backend: Implementation of OAuth 2.0 flows (authorization code, refresh token) with JWT- [...]
+   #2    dist=0.4446  budget_component  [BUD-2024-001 · finance]
+         PSD2 open banking connectors: Account information and payment initiation endpoints compliant with PSD2/Berlin [...]
+   #3    dist=0.4554  budget_component  [BUD-2024-001 · finance]
+         Transaction ledger service: Double-entry transaction ledger with idempotent writes, daily reconciliation jobs and [...]
+   #4    dist=0.4843  budget_component  [BUD-2024-001 · finance]
+         Push and email notifications: Event-driven notifications for transaction alerts and security events delivered via [...]
+   #9    dist=0.5915  budget_component  [BUD-2024-003 · finance]
+         Payment gateway core: High-throughput payment authorization and capture service with idempotency keys, retry [...]
+
+========================================================================================
+2. Reformulación semántica
+   "secure backend service with token-based access control for banking applications"   (335 ms)
+
+   #1    dist=0.4174  budget_component  [BUD-2024-001 · finance]
+         OAuth 2.0 authentication backend: Implementation of OAuth 2.0 flows (authorization code, refresh token) with JWT- [...]
+   #2    dist=0.4480  budget_component  [BUD-2024-001 · finance]
+         PSD2 open banking connectors: Account information and payment initiation endpoints compliant with PSD2/Berlin [...]
+   #3    dist=0.4570  budget_component  [BUD-2024-001 · finance]
+         Transaction ledger service: Double-entry transaction ledger with idempotent writes, daily reconciliation jobs and [...]
+   #4    dist=0.5188  budget_component  [BUD-2024-001 · finance]
+         Push and email notifications: Event-driven notifications for transaction alerts and security events delivered via [...]
+   #9    dist=0.5390  budget_component  [BUD-2024-003 · finance]
+         Payment gateway core: High-throughput payment authorization and capture service with idempotency keys, retry [...]
+
+========================================================================================
+3. Dominio distinto
+   "mobile application for restaurant reservations"   (416 ms)
+
+   #24   dist=0.5744  budget_component  [BUD-2024-007 · ecommerce]
+         Delivery slot booking: Capacity-aware delivery slot service with optimistic locking to prevent overbooking and [...]
+   #31   dist=0.5776  budget_component  [BUD-2024-009 · healthcare]
+         Appointment scheduling: Scheduling engine with clinician availability, resource booking, reminders and a waitlist [...]
+   #26   dist=0.5987  budget_component  [BUD-2024-007 · ecommerce]
+         Real-time inventory sync: Near-real-time inventory synchronization from store systems with out-of-stock [...]
+   #25   dist=0.6086  budget_component  [BUD-2024-007 · ecommerce]
+         Route optimization service: Vehicle routing optimization that batches orders into delivery runs minimizing [...]
+   #4    dist=0.6473  budget_component  [BUD-2024-001 · finance]
+         Push and email notifications: Event-driven notifications for transaction alerts and security events delivered via [...]
+
+========================================================================================
+4. Consulta ambigua
+   "integration with external system"   (401 ms)
+
+   #11   dist=0.6084  budget_component  [BUD-2024-003 · finance]
+         Settlement reconciliation: Daily settlement file ingestion and three-way reconciliation between gateway, acquirer [...]
+   #37   dist=0.6134  budget_component  [BUD-2024-011 · healthcare]
+         Prescription intake and validation: Electronic prescription intake with drug-interaction checks, dosage validation [...]
+   #45   dist=0.6234  budget_component  [BUD-2024-013 · industrial]
+         SCADA dashboard integration: Read-only integration with the plant SCADA system to overlay predictive alerts on [...]
+   #9    dist=0.6292  budget_component  [BUD-2024-003 · finance]
+         Payment gateway core: High-throughput payment authorization and capture service with idempotency keys, retry [...]
+   #38   dist=0.6305  budget_component  [BUD-2024-011 · healthcare]
+         Inventory and reorder: Lot-and-expiry-aware inventory with automatic reorder points and supplier purchase orders.
+
+========================================================================================
+5. Consulta muy específica
+   "migration from monolith to microservices architecture using Kubernetes"   (348 ms)
+
+   #50   dist=0.6651  budget_component  [BUD-2024-015 · industrial]
+         Smart meter data pipeline: Ingestion and validation of smart-meter interval data at scale, with gap filling and [...]
+   #34   dist=0.6800  budget_component  [BUD-2024-010 · healthcare]
+         Wearable data ingestion: High-volume ingestion pipeline for heart-rate, SpO2 and activity streams from wearables, [...]
+   #26   dist=0.6820  budget_component  [BUD-2024-007 · ecommerce]
+         Real-time inventory sync: Near-real-time inventory synchronization from store systems with out-of-stock [...]
+   #3    dist=0.6826  budget_component  [BUD-2024-001 · finance]
+         Transaction ledger service: Double-entry transaction ledger with idempotent writes, daily reconciliation jobs and [...]
+   #48   dist=0.6829  budget_component  [BUD-2024-014 · industrial]
+         Yard and dock scheduling: Dock-door appointment scheduling and yard movement tracking to reduce trailer dwell time.
+
