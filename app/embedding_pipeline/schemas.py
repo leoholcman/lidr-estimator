@@ -49,23 +49,39 @@ class Chunk(BaseModel):
     metadata: dict
 
 
-class EmbeddedChunk(Chunk):
-    embedding: list[float]
-
-
 class IngestRequest(BaseModel):
-    budgets: list[Budget] = Field(min_length=1)
+    """Un presupuesto por request: se guarda como un documento con sus chunks."""
 
-
-class IngestStats(BaseModel):
-    total_budgets: int
-    total_chunks: int
-    total_tokens: int
-    estimated_cost_usd: float
+    source_path: str = Field(min_length=1, max_length=500)
+    document_type: str = Field(default="historical_budget", max_length=50)
+    content: Budget
 
 
 class IngestResponse(BaseModel):
-    model: str
-    dimensions: int
-    stats: IngestStats
-    chunks: list[EmbeddedChunk]
+    document_id: int
+    chunks_created: int
+    embedding_dimension: int
+    total_tokens: int
+    estimated_cost_usd: float
+    ingestion_time_ms: int
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    k: int = Field(default=5, ge=1, le=50)
+
+
+class SearchResult(BaseModel):
+    chunk_id: int
+    document_id: int
+    chunk_type: str
+    content: str
+    distance: float
+    metadata: dict
+
+
+class SearchResponse(BaseModel):
+    query: str
+    k: int
+    search_time_ms: int
+    results: list[SearchResult]
