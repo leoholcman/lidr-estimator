@@ -28,6 +28,7 @@ Ningún test llama al LLM de verdad, usan un proveedor falso.
 Rama `pre-session-08`. Los chunks de la sesión 7 ahora se guardan en Postgres con pgvector y se buscan con SQL.
 
 ```bash
+cp .env.example .env                                   # si no existe: compose lee la OPENAI_API_KEY de acá
 docker compose up -d                                   # postgres + ai_service
 docker compose run --rm ai_service alembic upgrade head
 docker compose run --rm ai_service python scripts/ingest_sample.py
@@ -68,6 +69,8 @@ curl -s localhost:8000/embeddings/ingest -H 'content-type: application/json' \
     -d "{\"budgets\": $(cat data/budgets_sample.json)}" | jq .stats
 uv run python scripts/compare.py --text-a "Backend services" --text-b "API development"
 ```
+
+En la sesión 8 el ingest pasó a recibir un presupuesto por request y guardarlo en la base: el `curl` de arriba vale para la rama `pre-session-07`.
 
 - `chunker.py` — `JSONStructuralChunker`: un componente = un chunk. El texto lleva arriba el proyecto, sector y tecnología del presupuesto padre, porque un componente suelto no dice de qué proyecto es. Las horas, el año y la complejidad van en `metadata` para filtrar: los embeddings no entienden "más de 100 horas". Tokens contados con `tiktoken`.
 - `embedder.py` — `OpenAIEmbedder` con `text-embedding-3-small`; `embed_many` manda los textos en lotes de 100 en una sola llamada cada uno.
